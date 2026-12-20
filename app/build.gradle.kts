@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -5,11 +7,11 @@ plugins {
 }
 
 android {
-    namespace = "com.psadi.apkextractor"
+    namespace = "com.psadi.apkswissknife"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.psadi.apkextractor"
+        applicationId = "com.psadi.apkswissknife"
         minSdk = 26
         targetSdk = 35
         versionCode = 5
@@ -26,10 +28,25 @@ android {
 
     signingConfigs {
         create("release") {
-            storeFile = rootProject.file("keystore/release.keystore")
-            storePassword = "apkextractor123"
-            keyAlias = "apkextractor"
-            keyPassword = "apkextractor123"
+            // Credentials can be injected via environment or Gradle properties; defaults keep
+            // local builds and ColorOS sideloading working until repo secrets are provisioned.
+            val signingProps = listOf(
+                rootProject.file("keystore.properties"),
+                rootProject.file("local.properties")
+            ).mapNotNull { file ->
+                if (file.exists()) Properties().apply { file.inputStream().use { load(it) } } else null
+            }
+
+            fun secret(name: String, fallback: String): String =
+                System.getenv(name)
+                    ?: providers.gradleProperty(name).orNull
+                    ?: signingProps.firstNotNullOfOrNull { it.getProperty(name) }
+                    ?: fallback
+
+            storeFile = rootProject.file(secret("KEYSTORE_FILE", "keystore/release.keystore"))
+            storePassword = secret("KEYSTORE_PASSWORD", "apkextractor123")
+            keyAlias = secret("KEY_ALIAS", "apkextractor")
+            keyPassword = secret("KEY_PASSWORD", "apkextractor123")
             enableV1Signing = true
             enableV2Signing = true
             enableV3Signing = true

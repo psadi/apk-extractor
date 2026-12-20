@@ -1,6 +1,6 @@
-# 🤖 Agent Troubleshooting & Engineering Guide: APK Extractor
+# 🤖 Agent Troubleshooting & Engineering Guide: APK Swiss Knife
 
-> **Purpose:** This document is written for AI agents and human engineers working on the **APK Extractor** codebase. It details every architectural challenge, OS-specific failure mode, mobile environment quirk, and exact resolution implemented in this repository.
+> **Purpose:** This document is written for AI agents and human engineers working on the **APK Swiss Knife** codebase. It details every architectural challenge, OS-specific failure mode, mobile environment quirk, and exact resolution implemented in this repository.
 
 ---
 
@@ -30,7 +30,7 @@ When attempting to install an extracted `.apk` (or freshly compiled release APK)
      ```bash
      keytool -genkeypair -v -keystore keystore/release.keystore -alias apkextractor \
        -keyalg RSA -keysize 2048 -validity 10000 \
-       -dname "CN=APK Extractor, OU=Mobile, O=psadi, L=Bangalore, ST=KA, C=IN" \
+       -dname "CN=APK Swiss Knife, OU=Mobile, O=psadi, L=Bangalore, ST=KA, C=IN" \
        -storepass apkextractor123 -keypass apkextractor123
      ```
   2. Updated `app/build.gradle.kts` so both `release` and `debug` build types use the release signing config with V1, V2, and V3 signing schemes enabled.
@@ -46,7 +46,7 @@ When attempting to install an extracted `.apk` (or freshly compiled release APK)
   ```xml
   <manifest ... android:isSplitRequired="true">
   ```
-- **What happened:** If APK Extractor only copies `appInfo.apkPath` (`base.apk`) and names it `<AppName>_v<Version>.apk`, the user gets a file that **CAN NEVER BE INSTALLED** alone! When Android PackageInstaller opens it, it detects `isSplitRequired="true"`, finds no splits, and aborts with `INSTALL_FAILED_MISSING_SPLIT` ("App not compatible with your phone").
+- **What happened:** If APK Swiss Knife only copies `appInfo.apkPath` (`base.apk`) and names it `<AppName>_v<Version>.apk`, the user gets a file that **CAN NEVER BE INSTALLED** alone! When Android PackageInstaller opens it, it detects `isSplitRequired="true"`, finds no splits, and aborts with `INSTALL_FAILED_MISSING_SPLIT` ("App not compatible with your phone").
 - **Resolution:**
   1. In `AppPackageScanner.kt`, query `appInfo.splitPublicSourceDirs` / `splitSourceDirs`.
   2. In `StorageRepository.kt`, if `appInfo.isSplitApk`:
@@ -177,7 +177,7 @@ android.aapt2FromMavenOverride=/data/data/com.termux/files/usr/bin/aapt2
 ### 8. Live Lifecycle & Package Broadcast Auto-Refresh
 
 #### The Symptom:
-When an extracted APK is installed (or an app is installed/uninstalled from Google Play Store), returning to APK Extractor does not display the newly installed package in search or the app list.
+When an extracted APK is installed (or an app is installed/uninstalled from Google Play Store), returning to APK Swiss Knife does not display the newly installed package in search or the app list.
 
 #### Root Cause:
 `AppListViewModel` only queried `AppPackageScanner` once during `init`. There was no lifecycle listener (`onResume`) or system broadcast receiver for package changes.
@@ -195,7 +195,7 @@ In `MainActivity.kt`:
 Deleting an extracted APK or split bundle from the Extracted Backups tab did not delete the physical file on disk.
 
 #### Root Cause:
-On Android 10+ (API 29–35), direct `java.io.File(path).delete()` fails silently in shared storage (`Downloads/APK_Extractor/`) under Scoped Storage restrictions. Files created via MediaStore must be removed via `ContentResolver.delete()`.
+On Android 10+ (API 29–35), direct `java.io.File(path).delete()` fails silently in shared storage (`Downloads/APK_SwissKnife/`) under Scoped Storage restrictions. Files created via MediaStore must be removed via `ContentResolver.delete()`.
 
 #### Resolution:
 In `StorageRepository.deleteExtractedApk()`:
@@ -237,8 +237,8 @@ Users reported apps "disappearing" or not matching searches when interacting wit
 
 #### The Guideline:
 - Never push a git tag (`v*`) or run `gh release create` without explicit confirmation from the user.
-- Commits pushed to `main` trigger GitHub Actions to build and upload testable artifacts (`apk-extractor-builds`) without publishing a GitHub Release.
-- Keep local test APKs refreshed at `/storage/emulated/0/Download/APK-Extractor-release.apk`.
+- Commits pushed to `main` trigger GitHub Actions to build and upload testable artifacts (`apk-swiss-knife-builds`) without publishing a GitHub Release.
+- Keep local test APKs refreshed at `/storage/emulated/0/Download/APK-SwissKnife-release.apk`.
 
 ## 📋 Quick Command Cheat Sheet for Future Agents
 

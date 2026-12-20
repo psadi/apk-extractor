@@ -1,6 +1,6 @@
-# Google Play Store Publication Guide: APK Extractor 🚀
+# Google Play Store Publication Guide: APK Swiss Knife 🚀
 
-This comprehensive guide provides everything required to publish **APK Extractor** to the Google Play Store, including store metadata, policy compliance declarations, signing, and step-by-step console instructions.
+This comprehensive guide provides everything required to publish **APK Swiss Knife** to the Google Play Store, including store metadata, policy compliance declarations, signing, and step-by-step console instructions.
 
 ---
 
@@ -27,7 +27,7 @@ This comprehensive guide provides everything required to publish **APK Extractor
 
 ### App Name (max 30 chars)
 ```text
-APK Extractor - Backup & Share
+APK Swiss Knife - Backup & Share
 ```
 
 ### Short Description (max 80 chars)
@@ -37,16 +37,16 @@ Fast, modern APK extractor with Material You design and instant backup.
 
 ### Full Description (max 4000 chars)
 ```text
-APK Extractor is a clean, lightweight, and modern utility designed to inspect installed applications and effortlessly extract, back up, and share APK files on your Android device.
+APK Swiss Knife is a clean, lightweight, and modern utility designed to inspect installed applications and effortlessly extract, back up, and share APK files on your Android device.
 
-Built entirely with Kotlin and Jetpack Compose, APK Extractor delivers a fluid Material 3 (Material You) experience with dynamic theming that adapts to your device's wallpaper.
+Built entirely with Kotlin and Jetpack Compose, APK Swiss Knife delivers a fluid Material 3 (Material You) experience with dynamic theming that adapts to your device's wallpaper.
 
 🌟 Key Features:
 
 • Instant Extraction: Extract base APKs from any installed app directly to your device storage with a single tap.
 • Dual Categorization: Easily toggle between User-installed apps and System apps with real-time app counts.
 • Real-Time Search & Fast-Scroller: Quickly locate applications with instant letter-by-letter search and an interactive A–Z alphabetical fast-scroller.
-• Storage Flexibility: Supports standard MediaStore downloads folder (Downloads/APK_Extractor/) as well as custom storage directories via Android's Storage Access Framework (SAF).
+• Storage Flexibility: Supports standard MediaStore downloads folder (Downloads/APK_SwissKnife/) as well as custom storage directories via Android's Storage Access Framework (SAF).
 • Quick Actions Bottom Sheet:
   - Extract APK to storage
   - Share APK directly through your preferred messaging or cloud apps
@@ -71,7 +71,7 @@ Google Play strictly regulates broad package visibility. Use the exact answers b
 
 ### 2. Justification Statement (Copy & Paste into the text box):
 ```text
-APK Extractor is a dedicated APK backup, inspection, and extraction utility. The application's core functionality requires identifying and enumerating all installed applications on the device so that the user can select, inspect package metadata, back up, and extract base APK packages to device storage or share them. Without broad package visibility (QUERY_ALL_PACKAGES), the app is unable to fulfill its primary advertised purpose of browsing and extracting installed apps. All queried package information is processed strictly locally in-memory on the device and is never stored, collected, or transmitted to any external server.
+APK Swiss Knife is a dedicated APK backup, inspection, and extraction utility. The application's core functionality requires identifying and enumerating all installed applications on the device so that the user can select, inspect package metadata, back up, and extract base APK packages to device storage or share them. Without broad package visibility (QUERY_ALL_PACKAGES), the app is unable to fulfill its primary advertised purpose of browsing and extracting installed apps. All queried package information is processed strictly locally in-memory on the device and is never stored, collected, or transmitted to any external server.
 ```
 
 ### 3. Demonstration Video Link
@@ -137,7 +137,7 @@ signingConfigs {
 1. Log into [Google Play Console](https://play.google.com/console).
 2. Click **Create app**.
 3. Fill in:
-   - **App name:** `APK Extractor - Backup & Share`
+   - **App name:** `APK Swiss Knife - Backup & Share`
    - **Default language:** English (United States)
    - **App or game:** App
    - **Free or paid:** Free
@@ -172,6 +172,6 @@ Go down the "Set up your app" dashboard checklist:
 4. Name the release: `1.0.0 (1)`.
 5. Enter release notes:
    ```text
-   Initial release of APK Extractor featuring Material You dynamic theming, live search, fast-scrolling, SAF integration, and one-tap APK backups.
+   Initial release of APK Swiss Knife featuring Material You dynamic theming, live search, fast-scrolling, SAF integration, and one-tap APK backups.
    ```
 6. Click **Next**, review summary, and click **Save & Start rollout to Production**!

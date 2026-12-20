@@ -1,4 +1,4 @@
-# APK Extractor 📦
+# APK Swiss Knife 📦
 
 [![License](https://img.shields.io/badge/License-AGPL_3.0-blue.svg)](LICENSE)
 [![Build Status](https://img.shields.io/github/actions/workflow/status/psadi/apk-extractor/build-and-release.yml?branch=main&label=Build&logo=github)](https://github.com/psadi/apk-extractor/actions)
@@ -22,7 +22,7 @@ A modern, production-grade native Android application for exploring installed ap
   - Interactive vertical A–Z sidebar with touch/drag tracking, haptic feedback, and floating letter indicator.
 - **Instant APK Extraction:**
   - One-tap APK extraction directly to storage with smooth progress feedback.
-  - Default extraction path: `Downloads/APK_Extractor/` via MediaStore API (no dangerous storage permissions required).
+  - Default extraction path: `Downloads/APK_SwissKnife/` via MediaStore API (no dangerous storage permissions required).
   - Custom directory picker via Storage Access Framework (`Intent.ACTION_OPEN_DOCUMENT_TREE`) with persistable URI permissions.
 - **Action Bottom Sheet:**
   - Extract APK to storage.
@@ -105,10 +105,10 @@ Automated builds and releases are managed via GitHub Actions ([`.github/workflow
 
 - **Push & Pull Requests to `main`:**
   - Automatically compiles `assembleDebug`, `assembleRelease`, and `bundleRelease` (Google Play App Bundle).
-  - Publishes the compiled APKs and AAB as downloadable workflow run artifacts (`apk-extractor-builds`).
+  - Publishes the compiled APKs and AAB as downloadable workflow run artifacts (`apk-swiss-knife-builds`).
 - **Tag Pushes (`v*`):**
   - Triggers automated release publishing to **GitHub Releases**.
-  - Attaches `APK-Extractor-release.aab`, `APK-Extractor-release.apk`, and `APK-Extractor-debug.apk` directly to the release.
+  - Attaches `APK-SwissKnife-release.aab`, `APK-SwissKnife-release.apk`, and `APK-SwissKnife-debug.apk` directly to the release.
   - Automatically generates changelog notes from commit history.
 
 To trigger a new release:
@@ -121,11 +121,11 @@ git push origin v1.0.1
 
 ## 🚀 Google Play Store Publication
 
-Everything required to publish APK Extractor on the Google Play Store is pre-configured and documented:
+Everything required to publish APK Swiss Knife on the Google Play Store is pre-configured and documented:
 
 - **Publication Guide & Store Metadata:** See [`PLAY_STORE_GUIDE.md`](PLAY_STORE_GUIDE.md) for complete copy-paste descriptions, store graphics specifications, upload key generation commands, and console walkthrough.
 - **Privacy Policy:** See [`PRIVACY_POLICY.md`](PRIVACY_POLICY.md) (required by Google Play).
-- **Play Store App Bundle:** Generate locally via `./gradlew bundleRelease` or download `APK-Extractor-release.aab` directly from GitHub Releases / CI artifacts.
+- **Play Store App Bundle:** Generate locally via `./gradlew bundleRelease` or download `APK-SwissKnife-release.aab` directly from GitHub Releases / CI artifacts.
 
 ---
 
@@ -154,7 +154,7 @@ For engineers and AI agents working on this repository, see [`AGENT_TROUBLESHOOT
 
 ## Support & Donations
 
-APK Extractor is 100% free and open source. **100% of all contributions go solely and directly toward the development of the app** — adding new features, resolving bug reports, and supporting open-source development and mobile infrastructure. There is zero ambiguity: your support directly fuels continuous mobile-first development and open-source improvements.
+APK Swiss Knife is 100% free and open source. **100% of all contributions go solely and directly toward the development of the app** — adding new features, resolving bug reports, and supporting open-source development and mobile infrastructure. There is zero ambiguity: your support directly fuels continuous mobile-first development and open-source improvements.
 
 - **GitHub Sponsors:** [github.com/sponsors/psadi](https://github.com/sponsors/psadi)
 - **PayPal:** [paypal.me/psadithya](https://paypal.me/psadithya)
