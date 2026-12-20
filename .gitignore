@@ -44,3 +44,6 @@ graphify-out/
 # Python
 __pycache__/
 *.pyc
+
+# Signing credentials (optional override)
+keystore.properties

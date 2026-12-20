@@ -42,15 +42,15 @@ jobs:
       - name: Prepare Distribution Artifacts
         run: |
           mkdir -p dist
-          cp app/build/outputs/apk/debug/app-debug.apk dist/APK-Extractor-debug.apk
-          cp app/build/outputs/apk/release/app-release.apk dist/APK-Extractor-release.apk
-          cp app/build/outputs/bundle/release/app-release.aab dist/APK-Extractor-release.aab
+          cp app/build/outputs/apk/debug/app-debug.apk dist/APK-SwissKnife-debug.apk
+          cp app/build/outputs/apk/release/app-release.apk dist/APK-SwissKnife-release.apk
+          cp app/build/outputs/bundle/release/app-release.aab dist/APK-SwissKnife-release.aab
 
       # Regular builds publish APK and AAB as downloadable workflow artifacts
       - name: Upload Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: apk-extractor-builds
+          name: apk-swiss-knife-builds
           path: dist/*
           retention-days: 14
 
@@ -60,9 +60,9 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            dist/APK-Extractor-release.aab
-            dist/APK-Extractor-release.apk
-            dist/APK-Extractor-debug.apk
+            dist/APK-SwissKnife-release.aab
+            dist/APK-SwissKnife-release.apk
+            dist/APK-SwissKnife-debug.apk
           name: Release ${{ github.ref_name }}
           tag_name: ${{ github.ref_name }}
           generate_release_notes: true

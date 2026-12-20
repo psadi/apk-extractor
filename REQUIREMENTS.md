@@ -1,5 +1,5 @@
 # Role & Project Scope
-You are an expert Android engineer. Generate a native, production-grade Android APK Extractor app named "APK Extractor" with modern architecture, fluid animations, and Material You dynamic theming. The project must be initialized directly inside the current repository root with full mise-en-place tooling configuration.
+You are an expert Android engineer. Generate a native, production-grade Android APK Swiss Knife app named "APK Swiss Knife" with modern architecture, fluid animations, and Material You dynamic theming. The project must be initialized directly inside the current repository root with full mise-en-place tooling configuration.
 
 ---
 
@@ -50,7 +50,7 @@ Provide clear instructions in `README.md` on:
 
                                     ### B. APK Extraction & File Storage
                                     - **Extraction Logic:** Locate `ApplicationInfo.publicSourceDir` (or `sourceDir`), copy the base `.apk` stream to the designated target directory using background coroutines (`Dispatchers.IO`).
-                                    - **Default Location:** `Downloads/APK_Extractor/`.
+                                    - **Default Location:** `Downloads/APK_SwissKnife/`.
                                     - **Naming Pattern:** `${appName}_v${versionName}.apk` (sanitizing illegal filesystem characters).
                                     - **Custom Location Picker:**
                                       - Setting screen/dialog with a SAF folder picker (`Intent.ACTION_OPEN_DOCUMENT_TREE`) allowing users to persist a custom output folder URI via `takePersistableUriPermission`.

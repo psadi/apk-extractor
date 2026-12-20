@@ -1,1 +1,1 @@
-# Proguard rules for APK Extractor
+# Proguard rules for APK Swiss Knife
