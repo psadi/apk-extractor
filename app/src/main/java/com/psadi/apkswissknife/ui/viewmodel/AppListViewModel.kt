@@ -10,6 +10,7 @@ import com.psadi.apkswissknife.data.model.AppInfo
 import com.psadi.apkswissknife.data.model.ExtractionState
 import com.psadi.apkswissknife.data.model.ExtractedApk
 import com.psadi.apkswissknife.data.`package`.AppPackageScanner
+import com.psadi.apkswissknife.data.install.InstallerRepository
 import com.psadi.apkswissknife.data.preferences.PreferencesManager
 import com.psadi.apkswissknife.data.storage.StorageRepository
 import com.psadi.apkswissknife.util.IntentUtil
@@ -28,6 +29,7 @@ class AppListViewModel(application: Application) : AndroidViewModel(application)
 
     private val packageScanner = AppPackageScanner(application)
     private val storageRepository = StorageRepository(application)
+    private val installerRepository = InstallerRepository(application)
     private val preferencesManager = PreferencesManager(application)
 
     private val _uiState = MutableStateFlow(AppListUiState())
@@ -299,7 +301,26 @@ class AppListViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun installExtractedApk(context: Context, item: ExtractedApk) {
-        IntentUtil.installExtractedApk(context, item)
+        viewModelScope.launch {
+            val outcome = installerRepository.installExtractedApk(item)
+            IntentUtil.showInstallOutcome(context, outcome)
+        }
+    }
+
+    /** Installs the installed app's current APK (base + all splits) as a backup restore/reinstall. */
+    fun installInstalledApp(context: Context, appInfo: AppInfo) {
+        viewModelScope.launch {
+            val outcome = installerRepository.installInstalledApp(appInfo)
+            IntentUtil.showInstallOutcome(context, outcome)
+        }
+    }
+
+    /** Installs a user-picked selection of .apk files or .apks/.xapk/.apkm bundles. */
+    fun installFromUris(context: Context, uris: List<Uri>) {
+        viewModelScope.launch {
+            val outcome = installerRepository.installFromUris(uris)
+            IntentUtil.showInstallOutcome(context, outcome)
+        }
     }
 
     fun shareExtractedApk(context: Context, item: ExtractedApk) {
