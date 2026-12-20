@@ -14,7 +14,7 @@ This comprehensive guide provides everything required to publish **APK Swiss Kni
    *(Also automatically built and attached to every GitHub Release via our CI/CD workflow)*.
 3. **Public Privacy Policy URL:**
    ```
-   https://github.com/psadi/apk-extractor/blob/main/PRIVACY_POLICY.md
+   https://github.com/psadi/apk-swiss-knife/blob/main/PRIVACY_POLICY.md
    ```
 4. **App Graphics:**
    - App Icon: 512 × 512 PNG (32-bit with alpha, up to 1 MB)
@@ -145,7 +145,7 @@ signingConfigs {
 
 ### Step 2: Complete Dashboard Tasks (Policy & Content)
 Go down the "Set up your app" dashboard checklist:
-- **Privacy Policy:** Enter `https://github.com/psadi/apk-extractor/blob/main/PRIVACY_POLICY.md`
+- **Privacy Policy:** Enter `https://github.com/psadi/apk-swiss-knife/blob/main/PRIVACY_POLICY.md`
 - **App access:** All functionality is available without special access.
 - **Ads:** No, my app does not contain ads.
 - **Content ratings:** Start questionnaire > Category: Utility/Tools > Answer "No" to violence, sexual content, offensive language, etc.
