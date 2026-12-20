@@ -1,8 +1,8 @@
 # APK Swiss Knife 📦
 
 [![License](https://img.shields.io/badge/License-AGPL_3.0-blue.svg)](LICENSE)
-[![Build Status](https://img.shields.io/github/actions/workflow/status/psadi/apk-extractor/build-and-release.yml?branch=main&label=Build&logo=github)](https://github.com/psadi/apk-extractor/actions)
-[![Release](https://img.shields.io/github/v/release/psadi/apk-extractor?label=Release&logo=android&color=success)](https://github.com/psadi/apk-extractor/releases/latest)
+[![Build Status](https://img.shields.io/github/actions/workflow/status/psadi/apk-swiss-knife/build-and-release.yml?branch=main&label=Build&logo=github)](https://github.com/psadi/apk-swiss-knife/actions)
+[![Release](https://img.shields.io/github/v/release/psadi/apk-swiss-knife?label=Release&logo=android&color=success)](https://github.com/psadi/apk-swiss-knife/releases/latest)
 [![GitHub Sponsors](https://img.shields.io/badge/Sponsor-GitHub-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/psadi)
 [![PayPal](https://img.shields.io/badge/Donate-PayPal-00457C?logo=paypal&logoColor=white)](https://paypal.me/psadithya)
 

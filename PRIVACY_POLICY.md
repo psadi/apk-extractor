@@ -50,5 +50,5 @@ We may update our Privacy Policy from time to time. Any changes will be posted t
 ## 6. Open Source & Contact
 
 APK Swiss Knife is open source and licensed under the Apache License 2.0. You can review the source code on GitHub:
-- **Repository:** https://github.com/psadi/apk-extractor
-- **Issues & Inquiries:** https://github.com/psadi/apk-extractor/issues
+- **Repository:** https://github.com/psadi/apk-swiss-knife
+- **Issues & Inquiries:** https://github.com/psadi/apk-swiss-knife/issues

@@ -266,7 +266,7 @@ fun SettingsDialog(
                         onClick = {
                             val intent = Intent(
                                 Intent.ACTION_VIEW,
-                                Uri.parse("https://github.com/psadi/apk-extractor/issues/new")
+                                Uri.parse("https://github.com/psadi/apk-swiss-knife/issues/new")
                             ).apply {
                                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                             }
@@ -418,7 +418,7 @@ fun SettingsDialog(
                     onClick = {
                         val intent = Intent(
                             Intent.ACTION_VIEW,
-                            Uri.parse("https://github.com/psadi/apk-extractor")
+                            Uri.parse("https://github.com/psadi/apk-swiss-knife")
                         ).apply {
                             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         }
