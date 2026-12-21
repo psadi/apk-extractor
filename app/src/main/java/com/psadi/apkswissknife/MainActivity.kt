@@ -1,11 +1,14 @@
 package com.psadi.apkswissknife
 
+import android.Manifest
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -16,12 +19,16 @@ import androidx.lifecycle.lifecycleScope
 import com.psadi.apkswissknife.ui.screens.AppListScreen
 import com.psadi.apkswissknife.ui.theme.ApkSwissKnifeTheme
 import com.psadi.apkswissknife.ui.viewmodel.AppListViewModel
+import com.psadi.apkswissknife.util.InstallReceiver
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
 
     private val viewModel: AppListViewModel by viewModels()
+
+    /** True while an OBB copy waits for the storage permission prompt to return. */
+    private var pendingObbCopyAfterPermission = false
 
     private val safFolderPicker = registerForActivityResult(
         ActivityResultContracts.OpenDocumentTree()
@@ -52,9 +59,32 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private val storagePermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        val copyObb = pendingObbCopyAfterPermission
+        pendingObbCopyAfterPermission = false
+        if (granted) {
+            viewModel.confirmPendingInstall(applicationContext, copyObb = copyObb)
+        } else {
+            Toast.makeText(
+                this,
+                "Storage permission is needed to copy OBB files. Install again without OBB copy.",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
+
     private val packageChangeReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             viewModel.loadApps(showLoading = false)
+        }
+    }
+
+    private val installResultReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            val status = intent?.getIntExtra(InstallReceiver.EXTRA_STATUS, -1) ?: return
+            viewModel.onInstallResult(status)
         }
     }
 
@@ -87,6 +117,16 @@ class MainActivity : ComponentActivity() {
             }
         } catch (_: Exception) {}
 
+        // Install queue progress: InstallReceiver forwards terminal session results here.
+        val installResultFilter = IntentFilter(InstallReceiver.ACTION_INSTALL_RESULT)
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                registerReceiver(installResultReceiver, installResultFilter, ContextCompat.RECEIVER_NOT_EXPORTED)
+            } else {
+                registerReceiver(installResultReceiver, installResultFilter)
+            }
+        } catch (_: Exception) {}
+
         setContent {
             ApkSwissKnifeTheme {
                 AppListScreen(
@@ -96,12 +136,33 @@ class MainActivity : ComponentActivity() {
                     },
                     onPickInstallFiles = {
                         installFilePicker.launch(INSTALL_MIME_TYPES)
-                    }
+                    },
+                    onConfirmInstall = { copyObb -> confirmInstall(copyObb) }
                 )
             }
         }
 
         handleIncomingIntent(intent)
+    }
+
+    /**
+     * Confirms a previewed install. Copying OBB files from a .xapk needs the legacy
+     * storage permission on Android 10 and below, so ask for it before proceeding.
+     */
+    private fun confirmInstall(copyObb: Boolean) {
+        val needsWritePermission = copyObb &&
+            Build.VERSION.SDK_INT <= Build.VERSION_CODES.Q &&
+            ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.WRITE_EXTERNAL_STORAGE
+            ) != PackageManager.PERMISSION_GRANTED
+
+        if (needsWritePermission) {
+            pendingObbCopyAfterPermission = true
+            storagePermissionLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+        } else {
+            viewModel.confirmPendingInstall(applicationContext, copyObb)
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -142,6 +203,9 @@ class MainActivity : ComponentActivity() {
         super.onDestroy()
         try {
             unregisterReceiver(packageChangeReceiver)
+        } catch (_: Exception) {}
+        try {
+            unregisterReceiver(installResultReceiver)
         } catch (_: Exception) {}
     }
 }
