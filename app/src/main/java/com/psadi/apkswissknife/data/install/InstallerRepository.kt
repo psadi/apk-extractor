@@ -132,20 +132,7 @@ class InstallerRepository(private val context: Context) {
 
         val workDir = createStagingDir()
         try {
-            val apks = ArrayList<StagedApk>()
-            uris.forEachIndexed { index, uri ->
-                val staged = stageUri(uri, workDir, index = index)
-                when (inspectArchive(staged.file)) {
-                    ArchiveKind.APK -> apks.add(StagedApk(staged.file, staged.displayName))
-                    ArchiveKind.BUNDLE -> apks.addAll(unpackBundle(staged.file, workDir))
-                    ArchiveKind.UNKNOWN ->
-                        return@withContext InstallOutcome.Rejected("Unsupported file: ${staged.displayName}")
-                }
-                if (apks.size > MAX_APK_COUNT) {
-                    return@withContext InstallOutcome.Rejected("Too many APK files; limit is $MAX_APK_COUNT")
-                }
-            }
-            if (apks.isEmpty()) return@withContext InstallOutcome.Rejected("No APK files found")
+            val apks = collectApksFromUris(uris, workDir)
             installApks(apks, fallbackName = null)
         } catch (e: InstallException) {
             InstallOutcome.Rejected(e.message ?: "Cannot read selected files")
@@ -154,6 +141,78 @@ class InstallerRepository(private val context: Context) {
         } finally {
             workDir.deleteRecursively()
         }
+    }
+
+    /**
+     * Reads a user-selected set of files (same formats as [installFromUris]) and returns
+     * a summary for the pre-install confirmation sheet without starting an install session.
+     * Staging is temporary and removed before returning.
+     */
+    suspend fun inspectUris(uris: List<Uri>): PreviewOutcome = withContext(Dispatchers.IO) {
+        if (uris.isEmpty()) return@withContext PreviewOutcome.Unavailable("No files selected")
+
+        val workDir = createStagingDir()
+        try {
+            val apks = collectApksFromUris(uris, workDir)
+            val metadata = apks.map { readMetadata(it) }
+            val selection = BaseApkSelector.select(metadata)
+            if (selection is BaseApkSelector.Selection.Error) {
+                return@withContext PreviewOutcome.Unavailable(selection.message)
+            }
+            val baseIndex = (selection as BaseApkSelector.Selection.Selected).index
+            val baseMeta = metadata[baseIndex]
+            val appName = baseMeta.label?.takeIf { it.isNotBlank() } ?: defaultAppName(apks[baseIndex])
+            val totalBytes = apks.sumOf { it.file.length() }
+
+            val blockedReason = buildList {
+                if (baseMeta.parsed && baseMeta.packageName != null) {
+                    val preflight = preflightAgainstInstalled(baseMeta.packageName, baseMeta)
+                    if (preflight is InstallOutcome.Rejected) add(preflight.reason)
+                }
+                if (totalBytes <= 0L) {
+                    add("Selected APK files are empty")
+                } else if (context.cacheDir.usableSpace < totalBytes + MIN_FREE_BYTES) {
+                    add("Not enough free storage space to install $appName")
+                }
+            }.firstOrNull()
+
+            PreviewOutcome.Ready(
+                InstallPreview(
+                    appName = appName,
+                    packageName = baseMeta.packageName,
+                    versionName = baseMeta.versionName,
+                    versionCode = baseMeta.versionCode,
+                    totalBytes = totalBytes,
+                    apkCount = apks.size,
+                    splitCount = apks.size - 1,
+                    permissions = baseMeta.permissions.distinct().sorted(),
+                    blockedReason = blockedReason
+                )
+            )
+        } catch (e: InstallException) {
+            PreviewOutcome.Unavailable(e.message ?: "Cannot read selected files")
+        } catch (e: Exception) {
+            PreviewOutcome.Unavailable(e.localizedMessage ?: "Cannot inspect selected files")
+        } finally {
+            workDir.deleteRecursively()
+        }
+    }
+
+    private fun collectApksFromUris(uris: List<Uri>, workDir: File): List<StagedApk> {
+        val apks = ArrayList<StagedApk>()
+        uris.forEachIndexed { index, uri ->
+            val staged = stageUri(uri, workDir, index = index)
+            when (inspectArchive(staged.file)) {
+                ArchiveKind.APK -> apks.add(StagedApk(staged.file, staged.displayName))
+                ArchiveKind.BUNDLE -> apks.addAll(unpackBundle(staged.file, workDir))
+                ArchiveKind.UNKNOWN -> throw InstallException("Unsupported file: ${staged.displayName}")
+            }
+            if (apks.size > MAX_APK_COUNT) {
+                throw InstallException("Too many APK files; limit is $MAX_APK_COUNT")
+            }
+        }
+        if (apks.isEmpty()) throw InstallException("No APK files found")
+        return apks
     }
 
     private fun installApks(apks: List<StagedApk>, fallbackName: String?): InstallOutcome {
@@ -266,7 +325,7 @@ class InstallerRepository(private val context: Context) {
     }
 
     private fun readMetadata(apk: StagedApk): ApkMetadata {
-        val flags = signingFlags()
+        val flags = signingFlags() or PackageManager.GET_PERMISSIONS
         val info = try {
             getPackageArchiveInfo(packageManager, apk.file.absolutePath, flags)
         } catch (_: Exception) {
@@ -294,7 +353,8 @@ class InstallerRepository(private val context: Context) {
             versionName = info.versionName,
             splitNames = info.splitNames?.filterNotNull()?.toList() ?: emptyList(),
             signingCertHashes = extractSigningHashes(info),
-            label = label
+            label = label,
+            permissions = info.requestedPermissions?.filterNotNull() ?: emptyList()
         )
     }
 

@@ -11,6 +11,7 @@ import com.psadi.apkswissknife.data.model.ExtractionState
 import com.psadi.apkswissknife.data.model.ExtractedApk
 import com.psadi.apkswissknife.data.`package`.AppPackageScanner
 import com.psadi.apkswissknife.data.install.InstallerRepository
+import com.psadi.apkswissknife.data.install.PreviewOutcome
 import com.psadi.apkswissknife.data.preferences.PreferencesManager
 import com.psadi.apkswissknife.data.storage.StorageRepository
 import com.psadi.apkswissknife.util.IntentUtil
@@ -321,6 +322,47 @@ class AppListViewModel(application: Application) : AndroidViewModel(application)
             val outcome = installerRepository.installFromUris(uris)
             IntentUtil.showInstallOutcome(context, outcome)
         }
+    }
+
+    /**
+     * Inspects files picked from SAF or opened via "Open with" and opens the
+     * pre-install confirmation sheet before any install session is created.
+     */
+    fun previewInstallFromUris(uris: List<Uri>) {
+        if (uris.isEmpty()) return
+        viewModelScope.launch {
+            _uiState.update { it.copy(isInspectingInstall = true, installPreviewError = null) }
+            val outcome = installerRepository.inspectUris(uris)
+            _uiState.update { state ->
+                when (outcome) {
+                    is PreviewOutcome.Ready -> state.copy(
+                        isInspectingInstall = false,
+                        installPreview = outcome.preview,
+                        pendingInstallUris = uris
+                    )
+
+                    is PreviewOutcome.Unavailable -> state.copy(
+                        isInspectingInstall = false,
+                        installPreviewError = outcome.message
+                    )
+                }
+            }
+        }
+    }
+
+    fun confirmPendingInstall(context: Context) {
+        val uris = _uiState.value.pendingInstallUris
+        if (uris.isEmpty()) return
+        dismissInstallPreview()
+        installFromUris(context, uris)
+    }
+
+    fun dismissInstallPreview() {
+        _uiState.update { it.copy(installPreview = null, pendingInstallUris = emptyList()) }
+    }
+
+    fun clearInstallPreviewError() {
+        _uiState.update { it.copy(installPreviewError = null) }
     }
 
     fun shareExtractedApk(context: Context, item: ExtractedApk) {

@@ -23,6 +23,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.FolderOpen
@@ -32,6 +33,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -66,6 +68,7 @@ import com.psadi.apkswissknife.ui.components.AppCardItem
 import com.psadi.apkswissknife.ui.components.AppDetailBottomSheet
 import com.psadi.apkswissknife.ui.components.AppFilterTabs
 import com.psadi.apkswissknife.ui.components.ExtractedApkCardItem
+import com.psadi.apkswissknife.ui.components.InstallPreviewSheet
 import com.psadi.apkswissknife.ui.components.PersistentSearchBar
 import com.psadi.apkswissknife.ui.components.SettingsDialog
 import com.psadi.apkswissknife.ui.viewmodel.AppListViewModel
@@ -76,6 +79,7 @@ import kotlinx.coroutines.launch
 fun AppListScreen(
     viewModel: AppListViewModel,
     onPickSafFolder: () -> Unit,
+    onPickInstallFiles: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -111,6 +115,16 @@ fun AppListScreen(
         }
     }
 
+    // Surface install inspection failures (unreadable file, unsupported bundle, etc.)
+    LaunchedEffect(uiState.installPreviewError) {
+        val error = uiState.installPreviewError ?: return@LaunchedEffect
+        snackbarHostState.showSnackbar(
+            message = error,
+            duration = SnackbarDuration.Long
+        )
+        viewModel.clearInstallPreviewError()
+    }
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         snackbarHost = {
@@ -118,6 +132,18 @@ fun AppListScreen(
                 hostState = snackbarHostState,
                 modifier = Modifier.navigationBarsPadding()
             )
+        },
+        floatingActionButton = {
+            FloatingActionButton(
+                onClick = onPickInstallFiles,
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Add,
+                    contentDescription = "Install APK or bundle"
+                )
+            }
         }
     ) { innerPadding ->
         Box(
@@ -450,6 +476,15 @@ fun AppListScreen(
                     onExtractClick = { viewModel.extractApk(appInfo) },
                     onShareClick = { viewModel.shareApk(appInfo, context) },
                     onAppInfoClick = { viewModel.openAppInfo(appInfo, context) }
+                )
+            }
+
+            // Pre-install Confirmation Sheet
+            uiState.installPreview?.let { preview ->
+                InstallPreviewSheet(
+                    preview = preview,
+                    onConfirm = { viewModel.confirmPendingInstall(context) },
+                    onDismiss = { viewModel.dismissInstallPreview() }
                 )
             }
 
