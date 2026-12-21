@@ -10,6 +10,12 @@
     <!-- Needed to launch package installer for extracted APKs on Android 8.0+ (API 26+) -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
+    <!-- Optional: enables data/cache usage in the info hub when the user grants
+         Usage access. Unprivileged without a grant, so the hub degrades gracefully. -->
+    <uses-permission
+        android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
+
     <!-- Legacy storage only (Android 10 and below) for the optional .xapk OBB copy step -->
     <uses-permission
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"

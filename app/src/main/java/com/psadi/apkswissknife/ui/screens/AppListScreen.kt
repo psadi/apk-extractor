@@ -477,7 +477,8 @@ fun AppListScreen(
                     onExtractClick = { viewModel.extractApk(appInfo) },
                     onShareClick = { viewModel.shareApk(appInfo, context) },
                     onAppInfoClick = { viewModel.openAppInfo(appInfo, context) },
-                    onUninstallClick = { viewModel.uninstallApp(context, appInfo) }
+                    onUninstallClick = { viewModel.uninstallApp(context, appInfo) },
+                    onOpenHubClick = { viewModel.openAppHub(appInfo) }
                 )
             }
 
@@ -502,6 +503,33 @@ fun AppListScreen(
                         viewModel.setCustomFolderUri(null)
                     },
                     onDismiss = { viewModel.setSettingsDialogOpen(false) }
+                )
+            }
+
+            // App Info Hub (full screen overlay)
+            uiState.selectedAppForHub?.let { appInfo ->
+                AppInfoHubScreen(
+                    appInfo = appInfo,
+                    details = uiState.appDetails,
+                    isLoading = uiState.isLoadingAppDetails,
+                    error = uiState.appDetailsError,
+                    onBack = { viewModel.closeAppHub() },
+                    onRetry = { viewModel.refreshAppHub() },
+                    onLaunch = { viewModel.launchApp(context, appInfo.packageName) },
+                    onOpenAppSettings = { viewModel.openAppInfo(appInfo, context) },
+                    onUninstall = {
+                        viewModel.uninstallApp(context, appInfo)
+                        viewModel.closeAppHub()
+                    },
+                    onOpenPlayStore = { viewModel.openPlayStore(context, appInfo.packageName) },
+                    onCopyPackage = { viewModel.copyText(context, "Package name", appInfo.packageName) },
+                    onExportText = {
+                        uiState.appDetails?.let { viewModel.exportAppDetails(context, it, asJson = false) }
+                    },
+                    onExportJson = {
+                        uiState.appDetails?.let { viewModel.exportAppDetails(context, it, asJson = true) }
+                    },
+                    onOpenUsageAccess = { viewModel.openUsageAccessSettings(context) }
                 )
             }
         }

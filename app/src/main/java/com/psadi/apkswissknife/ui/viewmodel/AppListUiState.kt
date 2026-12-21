@@ -1,6 +1,7 @@
 package com.psadi.apkswissknife.ui.viewmodel
 
 import com.psadi.apkswissknife.data.install.InstallBatch
+import com.psadi.apkswissknife.data.info.AppDetails
 import com.psadi.apkswissknife.data.model.AppCategory
 import com.psadi.apkswissknife.data.model.AppInfo
 import com.psadi.apkswissknife.data.model.ExtractionState
@@ -30,5 +31,9 @@ data class AppListUiState(
     val installBatch: InstallBatch? = null,
     val pendingInstallQueue: Int = 0,
     val isInspectingInstall: Boolean = false,
-    val installPreviewError: String? = null
+    val installPreviewError: String? = null,
+    val selectedAppForHub: AppInfo? = null,
+    val appDetails: AppDetails? = null,
+    val isLoadingAppDetails: Boolean = false,
+    val appDetailsError: String? = null
 )

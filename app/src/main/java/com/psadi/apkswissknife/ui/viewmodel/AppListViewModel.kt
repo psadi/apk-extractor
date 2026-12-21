@@ -14,6 +14,9 @@ import com.psadi.apkswissknife.data.`package`.AppPackageScanner
 import com.psadi.apkswissknife.data.install.InstallOutcome
 import com.psadi.apkswissknife.data.install.InstallerRepository
 import com.psadi.apkswissknife.data.install.PreviewOutcome
+import com.psadi.apkswissknife.data.info.AppDetails
+import com.psadi.apkswissknife.data.info.AppDetailsExport
+import com.psadi.apkswissknife.data.info.AppDetailsRepository
 import com.psadi.apkswissknife.data.preferences.PreferencesManager
 import com.psadi.apkswissknife.data.storage.StorageRepository
 import com.psadi.apkswissknife.util.IntentUtil
@@ -34,6 +37,7 @@ class AppListViewModel(application: Application) : AndroidViewModel(application)
     private val storageRepository = StorageRepository(application)
     private val installerRepository = InstallerRepository(application)
     private val preferencesManager = PreferencesManager(application)
+    private val appDetailsRepository = AppDetailsRepository(application)
 
     private val _uiState = MutableStateFlow(AppListUiState())
     val uiState: StateFlow<AppListUiState> = _uiState.asStateFlow()
@@ -434,6 +438,73 @@ class AppListViewModel(application: Application) : AndroidViewModel(application)
 
     fun shareExtractedApk(context: Context, item: ExtractedApk) {
         IntentUtil.shareApk(context, item.fileUri, item.appName)
+    }
+
+    // ---- App info hub --------------------------------------------------
+
+    fun openAppHub(appInfo: AppInfo) {
+        _uiState.update {
+            it.copy(
+                selectedAppForHub = appInfo,
+                appDetails = null,
+                isLoadingAppDetails = true,
+                appDetailsError = null
+            )
+        }
+        viewModelScope.launch {
+            val details = appDetailsRepository.getDetails(appInfo.packageName)
+            _uiState.update { state ->
+                if (state.selectedAppForHub?.packageName != appInfo.packageName) {
+                    state
+                } else {
+                    state.copy(
+                        appDetails = details,
+                        isLoadingAppDetails = false,
+                        appDetailsError = if (details == null) {
+                            "Could not read details for ${appInfo.packageName}"
+                        } else {
+                            null
+                        }
+                    )
+                }
+            }
+        }
+    }
+
+    fun refreshAppHub() {
+        _uiState.value.selectedAppForHub?.let { openAppHub(it) }
+    }
+
+    fun closeAppHub() {
+        _uiState.update {
+            it.copy(
+                selectedAppForHub = null,
+                appDetails = null,
+                isLoadingAppDetails = false,
+                appDetailsError = null
+            )
+        }
+    }
+
+    fun launchApp(context: Context, packageName: String) {
+        IntentUtil.launchApp(context, packageName)
+    }
+
+    fun openPlayStore(context: Context, packageName: String) {
+        IntentUtil.openPlayStore(context, packageName)
+    }
+
+    fun copyText(context: Context, label: String, text: String) {
+        IntentUtil.copyToClipboard(context, label, text)
+    }
+
+    fun exportAppDetails(context: Context, details: AppDetails, asJson: Boolean) {
+        val text = if (asJson) AppDetailsExport.toJson(details) else AppDetailsExport.toText(details)
+        IntentUtil.shareText(context, "${details.appName} app info", text)
+    }
+
+    fun openUsageAccessSettings(context: Context) {
+        IntentUtil.openUsageAccessSettings(context)
     }
 
     fun deleteExtractedApk(item: ExtractedApk) {
