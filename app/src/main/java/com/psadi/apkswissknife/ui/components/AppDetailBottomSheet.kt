@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Article
 import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.Info
@@ -45,6 +46,7 @@ fun AppDetailBottomSheet(
     onShareClick: () -> Unit,
     onAppInfoClick: () -> Unit,
     onUninstallClick: () -> Unit,
+    onOpenHubClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -208,6 +210,17 @@ fun AppDetailBottomSheet(
                 onClick = {
                     onDismiss()
                     onShareClick()
+                }
+            )
+
+            // Action: Info hub (permissions, signing, splits, components, storage)
+            BottomSheetActionRow(
+                icon = Icons.Default.Article,
+                title = "Info hub",
+                subtitle = "Permissions, signing cert, splits, components & storage",
+                onClick = {
+                    onDismiss()
+                    onOpenHubClick()
                 }
             )
 
