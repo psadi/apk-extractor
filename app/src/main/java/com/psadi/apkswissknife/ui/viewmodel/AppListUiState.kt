@@ -1,7 +1,6 @@
 package com.psadi.apkswissknife.ui.viewmodel
 
-import android.net.Uri
-import com.psadi.apkswissknife.data.install.InstallPreview
+import com.psadi.apkswissknife.data.install.InstallBatch
 import com.psadi.apkswissknife.data.model.AppCategory
 import com.psadi.apkswissknife.data.model.AppInfo
 import com.psadi.apkswissknife.data.model.ExtractionState
@@ -28,8 +27,8 @@ data class AppListUiState(
     val selectedAppForSheet: AppInfo? = null,
     val customFolderUriString: String? = null,
     val isSettingsDialogOpen: Boolean = false,
-    val installPreview: InstallPreview? = null,
-    val pendingInstallUris: List<Uri> = emptyList(),
+    val installBatch: InstallBatch? = null,
+    val pendingInstallQueue: Int = 0,
     val isInspectingInstall: Boolean = false,
     val installPreviewError: String? = null
 )

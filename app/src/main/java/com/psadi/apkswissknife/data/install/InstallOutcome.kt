@@ -4,12 +4,14 @@ package com.psadi.apkswissknife.data.install
  * Result of an install attempt through [InstallerRepository].
  *
  * [Started] means the PackageInstaller session was committed; the system may still
- * show a confirmation dialog before the app is actually installed.
+ * show a confirmation dialog before the app is actually installed. [warning] carries
+ * a non-fatal problem such as optional OBB files that could not be copied.
  */
 sealed interface InstallOutcome {
     data class Started(
         val appName: String,
-        val packageName: String? = null
+        val packageName: String? = null,
+        val warning: String? = null
     ) : InstallOutcome
 
     /** The app is missing the "install unknown apps" permission for this package. */

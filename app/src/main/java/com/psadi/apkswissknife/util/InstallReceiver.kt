@@ -49,5 +49,21 @@ class InstallReceiver : BroadcastReceiver() {
                 Toast.makeText(context, "Installation failed for $appName: $errorMsg", Toast.LENGTH_LONG).show()
             }
         }
+
+        // Let the in-app install queue know a session reached a terminal state so the
+        // next queued app can start.
+        try {
+            val resultIntent = Intent(ACTION_INSTALL_RESULT).apply {
+                setPackage(context.packageName)
+                putExtra(EXTRA_STATUS, status)
+                putExtra("appName", appName)
+            }
+            context.sendBroadcast(resultIntent)
+        } catch (_: Exception) {}
+    }
+
+    companion object {
+        const val ACTION_INSTALL_RESULT = "com.psadi.apkswissknife.INSTALL_RESULT"
+        const val EXTRA_STATUS = "status"
     }
 }

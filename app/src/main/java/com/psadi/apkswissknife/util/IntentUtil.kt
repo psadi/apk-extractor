@@ -71,6 +71,22 @@ object IntentUtil {
         }
     }
 
+    /** Opens the system uninstall confirmation dialog for [packageName]. */
+    fun uninstallApp(context: Context, packageName: String) {
+        try {
+            val intent = Intent(Intent.ACTION_DELETE, Uri.parse("package:$packageName")).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            context.startActivity(intent)
+        } catch (e: Exception) {
+            Toast.makeText(
+                context,
+                "Cannot open uninstall dialog: ${e.localizedMessage}",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
+
     fun openUnknownSourcesSettings(context: Context) {
         try {
             val settingsIntent = Intent(
@@ -97,12 +113,15 @@ object IntentUtil {
                     "Initiating package install for ${outcome.appName}…",
                     Toast.LENGTH_SHORT
                 ).show()
+                outcome.warning?.let { warning ->
+                    Toast.makeText(context, warning, Toast.LENGTH_LONG).show()
+                }
             }
 
             is InstallOutcome.NeedsPermission -> {
                 Toast.makeText(
                     context,
-                    "Please allow APK Extractor to install apps in system settings",
+                    "Please allow APK Swiss Knife to install apps in system settings",
                     Toast.LENGTH_LONG
                 ).show()
                 openUnknownSourcesSettings(context)

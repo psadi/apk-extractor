@@ -80,6 +80,7 @@ fun AppListScreen(
     viewModel: AppListViewModel,
     onPickSafFolder: () -> Unit,
     onPickInstallFiles: () -> Unit,
+    onConfirmInstall: (Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -475,15 +476,16 @@ fun AppListScreen(
                     onDismiss = { viewModel.onDismissBottomSheet() },
                     onExtractClick = { viewModel.extractApk(appInfo) },
                     onShareClick = { viewModel.shareApk(appInfo, context) },
-                    onAppInfoClick = { viewModel.openAppInfo(appInfo, context) }
+                    onAppInfoClick = { viewModel.openAppInfo(appInfo, context) },
+                    onUninstallClick = { viewModel.uninstallApp(context, appInfo) }
                 )
             }
 
             // Pre-install Confirmation Sheet
-            uiState.installPreview?.let { preview ->
+            uiState.installBatch?.let { batch ->
                 InstallPreviewSheet(
-                    preview = preview,
-                    onConfirm = { viewModel.confirmPendingInstall(context) },
+                    batch = batch,
+                    onConfirm = { copyObb -> onConfirmInstall(copyObb) },
                     onDismiss = { viewModel.dismissInstallPreview() }
                 )
             }

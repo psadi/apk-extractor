@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Share
@@ -43,6 +44,7 @@ fun AppDetailBottomSheet(
     onExtractClick: () -> Unit,
     onShareClick: () -> Unit,
     onAppInfoClick: () -> Unit,
+    onUninstallClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -219,6 +221,19 @@ fun AppDetailBottomSheet(
                     onAppInfoClick()
                 }
             )
+
+            // Action: Uninstall (pure system apps cannot be uninstalled)
+            if (!appInfo.isSystemApp) {
+                BottomSheetActionRow(
+                    icon = Icons.Default.DeleteForever,
+                    title = "Uninstall app",
+                    subtitle = "Remove this app using the system uninstall dialog",
+                    onClick = {
+                        onDismiss()
+                        onUninstallClick()
+                    }
+                )
+            }
         }
     }
 }

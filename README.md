@@ -17,6 +17,9 @@ A modern, production-grade native Android application for exploring installed ap
 - **Real-Time Lifecycle & Broadcast Auto-Refresh:** Automatically refreshes the app list on foreground (`onResume`) and on system package installation/uninstallation broadcasts (`ACTION_PACKAGE_ADDED/REMOVED/REPLACED`).
 - **Extracted Backups Explorer:** Dedicated tab to view, search, install, share, or delete previously extracted `.apk` and `.apks` split backups directly from device storage.
 - **Split APK & Bundle Support:** Automatically detects split APKs, bundles them into `.apks` zip archives, and installs them seamlessly via Android's `PackageInstaller.Session`.
+- **Unified Installer Engine:** Pre-install preview sheet (package, version, size, requested permissions, pre-flight checks) for `.apk`, `.apks`, `.xapk`, and `.apkm` files picked via SAF or "Open with".
+- **Batch Install Queue:** Selecting several apps installs them one after another, waiting for each system confirmation before offering the next.
+- **Uninstall & OBB Support:** Uninstall user apps via the system dialog; optionally copy OBB expansion data from `.xapk` bundles on Android 10 and below.
 - **Real-Time Search & Fast-Scroller:**
   - Responsive search bar filtering by app label and package name across installed apps and extracted backup archives.
   - Interactive vertical A–Z sidebar with touch/drag tracking, haptic feedback, and floating letter indicator.

@@ -2,6 +2,7 @@ package com.psadi.apkswissknife.ui.viewmodel
 
 import android.app.Application
 import android.content.Context
+import android.content.pm.PackageInstaller
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -10,6 +11,7 @@ import com.psadi.apkswissknife.data.model.AppInfo
 import com.psadi.apkswissknife.data.model.ExtractionState
 import com.psadi.apkswissknife.data.model.ExtractedApk
 import com.psadi.apkswissknife.data.`package`.AppPackageScanner
+import com.psadi.apkswissknife.data.install.InstallOutcome
 import com.psadi.apkswissknife.data.install.InstallerRepository
 import com.psadi.apkswissknife.data.install.PreviewOutcome
 import com.psadi.apkswissknife.data.preferences.PreferencesManager
@@ -301,28 +303,75 @@ class AppListViewModel(application: Application) : AndroidViewModel(application)
         _uiState.update { it.copy(activeExtractionState = ExtractionState.Idle) }
     }
 
+    // ---- Install queue ----------------------------------------------------
+
+    private sealed interface InstallJob {
+        data class Uris(val uris: List<Uri>, val copyObb: Boolean) : InstallJob
+        data class Extracted(val item: ExtractedApk) : InstallJob
+        data class Installed(val appInfo: AppInfo) : InstallJob
+    }
+
+    private val installQueue = ArrayDeque<InstallJob>()
+    private var installInFlight = false
+
     fun installExtractedApk(context: Context, item: ExtractedApk) {
-        viewModelScope.launch {
-            val outcome = installerRepository.installExtractedApk(item)
-            IntentUtil.showInstallOutcome(context, outcome)
-        }
+        enqueueInstall(context, InstallJob.Extracted(item))
     }
 
     /** Installs the installed app's current APK (base + all splits) as a backup restore/reinstall. */
     fun installInstalledApp(context: Context, appInfo: AppInfo) {
+        enqueueInstall(context, InstallJob.Installed(appInfo))
+    }
+
+    /** Queues a user-picked selection of .apk files or .apks/.xapk/.apkm bundles. */
+    fun installFromUris(context: Context, uris: List<Uri>) {
+        enqueueInstall(context, InstallJob.Uris(uris, copyObb = false))
+    }
+
+    private fun enqueueInstall(context: Context, job: InstallJob) {
+        installQueue.addLast(job)
+        _uiState.update { it.copy(pendingInstallQueue = installQueue.size) }
+        pumpInstallQueue(context)
+    }
+
+    /**
+     * Runs one queued install at a time. A session that started has to finish (user
+     * confirmation + result broadcast) before the next app is offered, so the system
+     * installer dialogs don't overlap.
+     */
+    private fun pumpInstallQueue(context: Context) {
+        if (installInFlight) return
+        val job = installQueue.removeFirstOrNull()
+        if (job == null) {
+            _uiState.update { it.copy(pendingInstallQueue = 0) }
+            return
+        }
+        installInFlight = true
+        _uiState.update { it.copy(pendingInstallQueue = installQueue.size) }
+        val appContext = context.applicationContext
         viewModelScope.launch {
-            val outcome = installerRepository.installInstalledApp(appInfo)
-            IntentUtil.showInstallOutcome(context, outcome)
+            val outcome = when (job) {
+                is InstallJob.Uris -> installerRepository.installFromUris(job.uris, job.copyObb)
+                is InstallJob.Extracted -> installerRepository.installExtractedApk(job.item)
+                is InstallJob.Installed -> installerRepository.installInstalledApp(job.appInfo)
+            }
+            IntentUtil.showInstallOutcome(appContext, outcome)
+            if (outcome !is InstallOutcome.Started) {
+                installInFlight = false
+                pumpInstallQueue(appContext)
+            }
         }
     }
 
-    /** Installs a user-picked selection of .apk files or .apks/.xapk/.apkm bundles. */
-    fun installFromUris(context: Context, uris: List<Uri>) {
-        viewModelScope.launch {
-            val outcome = installerRepository.installFromUris(uris)
-            IntentUtil.showInstallOutcome(context, outcome)
-        }
+    /** Called from MainActivity when InstallReceiver reports a session result. */
+    fun onInstallResult(status: Int) {
+        if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) return
+        if (!installInFlight) return
+        installInFlight = false
+        pumpInstallQueue(getApplication())
     }
+
+    // ---- Install preview ------------------------------------------------
 
     /**
      * Inspects files picked from SAF or opened via "Open with" and opens the
@@ -337,8 +386,7 @@ class AppListViewModel(application: Application) : AndroidViewModel(application)
                 when (outcome) {
                     is PreviewOutcome.Ready -> state.copy(
                         isInspectingInstall = false,
-                        installPreview = outcome.preview,
-                        pendingInstallUris = uris
+                        installBatch = outcome.batch
                     )
 
                     is PreviewOutcome.Unavailable -> state.copy(
@@ -350,19 +398,38 @@ class AppListViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    fun confirmPendingInstall(context: Context) {
-        val uris = _uiState.value.pendingInstallUris
-        if (uris.isEmpty()) return
+    fun confirmPendingInstall(context: Context, copyObb: Boolean) {
+        val batch = _uiState.value.installBatch ?: return
+        if (!batch.canConfirm) return
+        val jobs = batch.apps.mapIndexed { index, app ->
+            InstallJob.Uris(
+                uris = batch.sourceUris.getOrElse(index) { emptyList() },
+                copyObb = copyObb && app.obbCount > 0 && app.obbCopySupported
+            )
+        }.filter { it.uris.isNotEmpty() }
         dismissInstallPreview()
-        installFromUris(context, uris)
+        if (jobs.isEmpty()) return
+        val appContext = context.applicationContext
+        jobs.forEach { installQueue.addLast(it) }
+        _uiState.update { it.copy(pendingInstallQueue = installQueue.size) }
+        pumpInstallQueue(appContext)
     }
 
     fun dismissInstallPreview() {
-        _uiState.update { it.copy(installPreview = null, pendingInstallUris = emptyList()) }
+        _uiState.update { it.copy(installBatch = null) }
     }
 
     fun clearInstallPreviewError() {
         _uiState.update { it.copy(installPreviewError = null) }
+    }
+
+    /** Opens the system uninstall confirmation dialog for an installed app. */
+    fun uninstallApp(context: Context, appInfo: AppInfo) {
+        IntentUtil.uninstallApp(context, appInfo.packageName)
+    }
+
+    fun showInstallError(message: String) {
+        _uiState.update { it.copy(installPreviewError = message) }
     }
 
     fun shareExtractedApk(context: Context, item: ExtractedApk) {
