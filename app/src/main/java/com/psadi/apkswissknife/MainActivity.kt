@@ -36,6 +36,22 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private val installFilePicker = registerForActivityResult(
+        ActivityResultContracts.OpenMultipleDocuments()
+    ) { uris ->
+        if (uris.isNotEmpty()) {
+            uris.forEach { uri ->
+                try {
+                    contentResolver.takePersistableUriPermission(
+                        uri,
+                        Intent.FLAG_GRANT_READ_URI_PERMISSION
+                    )
+                } catch (_: Exception) {}
+            }
+            viewModel.previewInstallFromUris(uris)
+        }
+    }
+
     private val packageChangeReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             viewModel.loadApps(showLoading = false)
@@ -77,10 +93,37 @@ class MainActivity : ComponentActivity() {
                     viewModel = viewModel,
                     onPickSafFolder = {
                         safFolderPicker.launch(null)
+                    },
+                    onPickInstallFiles = {
+                        installFilePicker.launch(INSTALL_MIME_TYPES)
                     }
                 )
             }
         }
+
+        handleIncomingIntent(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleIncomingIntent(intent)
+    }
+
+    /** Routes "Open with" APK/bundle intents straight to the pre-install preview sheet. */
+    private fun handleIncomingIntent(intent: Intent?) {
+        if (intent?.action != Intent.ACTION_VIEW) return
+        val uri = intent.data ?: return
+        viewModel.previewInstallFromUris(listOf(uri))
+    }
+
+    companion object {
+        private val INSTALL_MIME_TYPES = arrayOf(
+            "application/vnd.android.package-archive",
+            "application/zip",
+            "application/x-zip-compressed",
+            "application/octet-stream"
+        )
     }
 
     override fun onResume() {

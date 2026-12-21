@@ -14,7 +14,8 @@ internal data class ApkMetadata(
     val versionName: String? = null,
     val splitNames: List<String> = emptyList(),
     val signingCertHashes: Set<String> = emptySet(),
-    val label: String? = null
+    val label: String? = null,
+    val permissions: List<String> = emptyList()
 )
 
 /**
