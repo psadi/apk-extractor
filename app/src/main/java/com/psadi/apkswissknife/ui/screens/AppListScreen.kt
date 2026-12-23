@@ -32,8 +32,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -135,16 +135,18 @@ fun AppListScreen(
             )
         },
         floatingActionButton = {
-            FloatingActionButton(
+            ExtendedFloatingActionButton(
                 onClick = onPickInstallFiles,
+                icon = {
+                    Icon(
+                        imageVector = Icons.Default.Add,
+                        contentDescription = null
+                    )
+                },
+                text = { Text("Install") },
                 containerColor = MaterialTheme.colorScheme.primaryContainer,
                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Add,
-                    contentDescription = "Install APK or bundle"
-                )
-            }
+            )
         }
     ) { innerPadding ->
         Box(
@@ -498,6 +500,10 @@ fun AppListScreen(
                     onPickFolderClick = {
                         viewModel.setSettingsDialogOpen(false)
                         onPickSafFolder()
+                    },
+                    onInstallClick = {
+                        viewModel.setSettingsDialogOpen(false)
+                        onPickInstallFiles()
                     },
                     onResetToDefault = {
                         viewModel.setCustomFolderUri(null)
